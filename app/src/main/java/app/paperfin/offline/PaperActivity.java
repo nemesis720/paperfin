@@ -27,8 +27,9 @@ abstract class PaperActivity extends Activity {
     static final int[] LIGHT_CARDS={0xFFFFFFFF,0xFFFFEACF,0xFFDEF2E6,0xFFE0EFFF,0xFFECE5FD,0xFFFCE2E8};
     static final class Accent {
         final String name;
-        final int darkStyle, lightStyle;
-        Accent(String name, int darkStyle, int lightStyle) {
+        final int darkStyle, lightStyle, fish;
+        Accent(String name, int darkStyle, int lightStyle, int fish) {
+            this.fish=fish;
             this.name=name;
             this.darkStyle=darkStyle;
             this.lightStyle=lightStyle;
@@ -36,14 +37,14 @@ abstract class PaperActivity extends Activity {
         int style(boolean light) { return light ? lightStyle : darkStyle; }
     }
     static final Accent[] ACCENTS={
-        new Accent("Orange", R.style.OrangeDark, R.style.OrangeLight),
-        new Accent("Coral", R.style.CoralDark, R.style.CoralLight),
-        new Accent("Rose", R.style.RoseDark, R.style.RoseLight),
-        new Accent("Lavender", R.style.LavenderDark, R.style.LavenderLight),
-        new Accent("Blue", R.style.BlueDark, R.style.BlueLight),
-        new Accent("Teal", R.style.TealDark, R.style.TealLight),
-        new Accent("Mint", R.style.MintDark, R.style.MintLight),
-        new Accent("Silver", R.style.SilverDark, R.style.SilverLight)
+        new Accent("Orange", R.style.OrangeDark, R.style.OrangeLight, R.drawable.fish_orange),
+        new Accent("Coral", R.style.CoralDark, R.style.CoralLight, R.drawable.fish_coral),
+        new Accent("Rose", R.style.RoseDark, R.style.RoseLight, R.drawable.fish_rose),
+        new Accent("Lavender", R.style.LavenderDark, R.style.LavenderLight, R.drawable.fish_lavender),
+        new Accent("Blue", R.style.BlueDark, R.style.BlueLight, R.drawable.fish_blue),
+        new Accent("Teal", R.style.TealDark, R.style.TealLight, R.drawable.fish_teal),
+        new Accent("Mint", R.style.MintDark, R.style.MintLight, R.drawable.fish_mint),
+        new Accent("Silver", R.style.SilverDark, R.style.SilverLight, R.drawable.fish_silver)
     };
     int selectedAccent;
     int swatch(int index) {

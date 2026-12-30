@@ -11,7 +11,7 @@ import android.widget.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-public final class MainActivity extends PaperActivity {
+public final class NotesActivity extends PaperActivity {
     private static final String[] TABS={"All notes","Pinned","Lists","Bin"};
     private static final int[] ICONS={0,R.drawable.ic_pin,R.drawable.ic_list,R.drawable.ic_trash};
     private static final String[] THEMES={"Dark","Light","System"};
@@ -43,14 +43,41 @@ public final class MainActivity extends PaperActivity {
         buildFilters();
         buildContent();
         applySection();
+        syncLauncher();
+    }
+    // Keep the original launcher component name for the default orange icon.
+    private ComponentName launcher(int index) {
+        String suffix=index==0 ? "MainActivity" : "Launcher"+ACCENTS[index].name;
+        return new ComponentName(this, NotesActivity.class.getPackage().getName()+"."+suffix);
+    }
+    private void syncLauncher() {
+        android.content.pm.PackageManager pm=getPackageManager();
+        try {
+            // Enable the new entry first so there is always a launchable icon.
+            for(int step=0;step<ACCENTS.length;step++) {
+                int i=(selectedAccent+step)%ACCENTS.length;
+                ComponentName component=launcher(i);
+                int state=pm.getComponentEnabledSetting(component);
+                boolean enabled=state==android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+                    ? i==0 : state==android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
+                if(enabled!=(step==0)) {
+                    pm.setComponentEnabledSetting(component,step==0
+                        ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                        : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                        android.content.pm.PackageManager.DONT_KILL_APP);
+                }
+            }
+        } catch(IllegalArgumentException | SecurityException e) {
+            toast("The launcher icon could not be updated.");
+        }
     }
     private void header(String oldQuery) {
         heading=row();
         heading.setPadding(dp(18),dp(9),dp(8),dp(8));
         ImageView fish=new ImageView(this);
-        fish.setImageResource(R.drawable.fish);
+        fish.setImageResource(ACCENTS[selectedAccent].fish);
         heading.addView(fish,size(dp(39),dp(38))); gap(heading,9);
-        TextView brand=label(getString(R.string.app_name),24,ink,true);
+        TextView brand=label(getString(R.string.notes_title),24,ink,true);
         brand.setAutoSizeTextTypeUniformWithConfiguration(12,24,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         brand.setLetterSpacing(-.045f); brand.setMaxLines(1);
         brand.setEllipsize(TextUtils.TruncateAt.END);
@@ -189,7 +216,7 @@ public final class MainActivity extends PaperActivity {
                     else if(restoreRow>0 || restoreY!=0){list.setSelectionFromTop(restoreRow,restoreY); restoreRow=restoreY=0;}
                 });
             } catch(RuntimeException failure) {
-                handler.post(()->{ if(!isDestroyed()) toast("Couldn’t load your notes. Try reopening PaperFin : Notes."); });
+                handler.post(()->{ if(!isDestroyed()) toast("Couldn’t load your notes. Try reopening the app."); });
             }
         });
     }
@@ -242,7 +269,7 @@ public final class MainActivity extends PaperActivity {
         s.item(R.drawable.ic_font,"Editor text",SIZES[prefs.getInt("size",1)],ink,()->choices("Editor text","size",SIZES,1));
         s.item(R.drawable.ic_sort,"Sort notes",SORTS[prefs.getInt("order",0)],ink,()->choices("Sort notes","order",SORTS,0));
         s.separator();
-        s.explain("PaperFin : Notes 1.2 · No permissions or network access. Notes stay in private app storage. No export or backup. Clearing app data or uninstalling permanently deletes your notes.");
+        s.explain("Version 1.2.1 · No permissions or network access. Notes stay in private app storage. No export or backup. Clearing app data or uninstalling permanently deletes your notes.");
         s.show();
     }
     private void chooseAccent() {

@@ -12,7 +12,7 @@ final class Pond extends View {
     private final int starColor;
     Pond(PaperActivity context) {
         super(context); day=context.light; starColor=context.mark;
-        fish=context.getDrawable(R.drawable.fish);
+        fish=context.getDrawable(PaperActivity.ACCENTS[context.selectedAccent].fish);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
     private void star(Canvas c,float x,float y,float s,int color) {

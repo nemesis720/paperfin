@@ -8,9 +8,9 @@ import java.util.ArrayList;
 import static app.paperfin.offline.PaperActivity.*;
 
 final class NoteAdapter extends BaseAdapter {
-    final MainActivity host;
+    final NotesActivity host;
     ArrayList<Note> rows=new ArrayList<>();
-    NoteAdapter(MainActivity owner) { host=owner; }
+    NoteAdapter(NotesActivity owner) { host=owner; }
     public int getCount(){ return rows.size(); }
     public Note getItem(int at){ return rows.get(at); }
     public long getItemId(int at){ return at; }
