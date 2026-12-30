@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Paperfin</string>
+    <color name="paper">#111416</color>
+    <color name="amber">#FFBC76</color>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@color/paper</item>
+        <item name="android:navigationBarColor">@color/paper</item>
+        <item name="android:colorAccent">@color/amber</item>
+        <item name="android:colorControlActivated">@color/amber</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:fontFamily">@font/dm_regular</item>
+    </style>
+    <style name="DayTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FAF9F6</item>
+        <item name="android:colorAccent">#A04810</item>
+        <item name="android:colorControlActivated">#A04810</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:fontFamily">@font/dm_regular</item>
+    </style>
+</resources>
