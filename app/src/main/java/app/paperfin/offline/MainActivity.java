@@ -50,7 +50,8 @@ public final class MainActivity extends PaperActivity {
         ImageView fish=new ImageView(this);
         fish.setImageResource(R.drawable.fish);
         heading.addView(fish,size(dp(39),dp(38))); gap(heading,9);
-        TextView brand=label("Paperfin",27,ink,true);
+        TextView brand=label(getString(R.string.app_name),24,ink,true);
+        brand.setAutoSizeTextTypeUniformWithConfiguration(12,24,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         brand.setLetterSpacing(-.045f); brand.setMaxLines(1);
         brand.setEllipsize(TextUtils.TruncateAt.END);
         heading.addView(brand,stretch());
@@ -188,7 +189,7 @@ public final class MainActivity extends PaperActivity {
                     else if(restoreRow>0 || restoreY!=0){list.setSelectionFromTop(restoreRow,restoreY); restoreRow=restoreY=0;}
                 });
             } catch(RuntimeException failure) {
-                handler.post(()->{ if(!isDestroyed()) toast("Couldn’t load your notes. Try reopening Paperfin."); });
+                handler.post(()->{ if(!isDestroyed()) toast("Couldn’t load your notes. Try reopening PaperFin : Notes."); });
             }
         });
     }
@@ -240,7 +241,7 @@ public final class MainActivity extends PaperActivity {
         s.item(R.drawable.ic_font,"Editor text",SIZES[prefs.getInt("size",1)],ink,()->choices("Editor text","size",SIZES,1));
         s.item(R.drawable.ic_sort,"Sort notes",SORTS[prefs.getInt("order",0)],ink,()->choices("Sort notes","order",SORTS,0));
         s.separator();
-        s.explain("Paperfin Offline 1.1 · No permissions or network access. Notes stay in private app storage. No export or backup. Clearing app data or uninstalling permanently deletes your notes.");
+        s.explain("PaperFin : Notes 1.1.2 · No permissions or network access. Notes stay in private app storage. No export or backup. Clearing app data or uninstalling permanently deletes your notes.");
         s.show();
     }
     private void choices(String title,String key,String[] options,int fallback) {

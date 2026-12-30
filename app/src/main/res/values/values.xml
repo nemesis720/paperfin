@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Paperfin Offline</string>
+    <string name="app_name">PaperFin : Notes</string>
     <color name="paper">#111416</color>
     <color name="amber">#FFBC76</color>
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">

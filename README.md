@@ -1,10 +1,10 @@
-# Paperfin Offline 1.1
+# PaperFin : Notes 1.1.2
 
 A local Android notebook with no requested permissions. Android 8.0 or newer.
 
-[Install the signed test APK](releases/Paperfin-Offline-1.1.apk) · [SHA-256 checksum](SHA256SUMS)
+[Install the signed test APK](releases/PaperFin-Notes-1.1.2.apk) · [SHA-256 checksum](SHA256SUMS)
 
-**Before writing anything important** — This is a separate installation with its own database. Keep the original Paperfin app if it contains notes you need. This edition has no import, export, sync or recovery service. Clearing its data or uninstalling it deletes the notes. The test signing key is excluded from the repository. Build with your own persistent key before using this edition for long-term storage or distributing updates.
+**Before writing anything important** — Install this update over v1.1 without uninstalling. Version 1.0 remains a separate installation with its own database. This edition has no import, export, sync or recovery service. Clearing its data or uninstalling it deletes the notes. The test signing key is excluded from the repository. Build with your own persistent key before using this edition for long-term storage or distributing updates.
 
 ## App previews
 
@@ -36,8 +36,8 @@ With Android build tools on PATH, check the supplied APK from the project root.
 
 ```sh
 sha256sum -c SHA256SUMS
-apksigner verify --verbose releases/Paperfin-Offline-1.1.apk
-aapt2 dump permissions releases/Paperfin-Offline-1.1.apk
+apksigner verify --verbose releases/PaperFin-Notes-1.1.2.apk
+aapt2 dump permissions releases/PaperFin-Notes-1.1.2.apk
 ```
 
 The permissions output should contain only the package name. The packaged test build passed signature verification (v2 and v3), the manifest check and 20,009 local note model assertions. No on-device tests were run. Before relying on this build, test launch, editing, rotation, reopening, selection controls, screenshot blocking and bin recovery on a spare profile with sample data.
