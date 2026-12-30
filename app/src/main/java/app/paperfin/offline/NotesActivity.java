@@ -39,37 +39,31 @@ public final class NotesActivity extends PaperActivity {
         section=state==null?0:state.getInt("tab",0);
         searching=state!=null && state.getBoolean("search");
         if(state!=null) {restoreRow=state.getInt("row"); restoreY=state.getInt("y");}
-        header("");
+        buildScreen("");
+    }
+    private void buildScreen(String searchText) {
+        header(searchText);
         buildFilters();
         buildContent();
         applySection();
-        syncLauncher();
     }
-    // Keep the original launcher component name for the default orange icon.
-    private ComponentName launcher(int index) {
-        String suffix=index==0 ? "MainActivity" : "Launcher"+ACCENTS[index].name;
-        return new ComponentName(this, NotesActivity.class.getPackage().getName()+"."+suffix);
-    }
-    private void syncLauncher() {
-        android.content.pm.PackageManager pm=getPackageManager();
-        try {
-            // Enable the new entry first so there is always a launchable icon.
-            for(int step=0;step<ACCENTS.length;step++) {
-                int i=(selectedAccent+step)%ACCENTS.length;
-                ComponentName component=launcher(i);
-                int state=pm.getComponentEnabledSetting(component);
-                boolean enabled=state==android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
-                    ? i==0 : state==android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
-                if(enabled!=(step==0)) {
-                    pm.setComponentEnabledSetting(component,step==0
-                        ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                        : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                        android.content.pm.PackageManager.DONT_KILL_APP);
-                }
-            }
-        } catch(IllegalArgumentException | SecurityException e) {
-            toast("The launcher icon could not be updated.");
-        }
+    private void refreshAppearance() {
+        // Invalidate old pending queries and rebuild the views, not the activity
+        // that Android launched through an alias. Reuse the loaded notes.
+        ++revision;
+        int row=list.getFirstVisiblePosition();
+        int offset=list.getChildCount()==0?0:list.getChildAt(0).getTop()-list.getPaddingTop();
+        String searchText=query.getText().toString();
+        ArrayList<Note> rows=adapter.rows;
+        page.removeAllViews();
+        readAppearance();
+        applyWindowColors();
+        buildScreen(searchText);
+        adapter.rows=rows;
+        adapter.notifyDataSetChanged();
+        emptyState();
+        if(row>=0 && row<rows.size()) list.setSelectionFromTop(row,offset);
+        refresh(false);
     }
     private void header(String oldQuery) {
         heading=row();
@@ -209,7 +203,7 @@ public final class NotesActivity extends PaperActivity {
             try {
                 ArrayList<Note> notes=db.previews(selected,text,order);
                 handler.post(()->{
-                    if(seq!=revision || isDestroyed()) return;
+                    if(seq!=revision || isDestroyed() || isFinishing()) return;
                     adapter.rows=notes; adapter.notifyDataSetChanged();
                     emptyState();
                     if(reset) list.setSelection(0);
@@ -268,9 +262,17 @@ public final class NotesActivity extends PaperActivity {
         s.item(R.drawable.ic_color,"Accent color",ACCENTS[selectedAccent].name,mark,this::chooseAccent);
         s.item(R.drawable.ic_font,"Editor text",SIZES[prefs.getInt("size",1)],ink,()->choices("Editor text","size",SIZES,1));
         s.item(R.drawable.ic_sort,"Sort notes",SORTS[prefs.getInt("order",0)],ink,()->choices("Sort notes","order",SORTS,0));
+        if(Build.VERSION.SDK_INT>=30)
+            s.item(R.drawable.ic_history,"Last app exit",this::showLastExit);
         s.separator();
-        s.explain("Version 1.2.1 · No permissions or network access. Notes stay in private app storage. No export or backup. Clearing app data or uninstalling permanently deletes your notes.");
+        s.explain("Version 1.2.2 · No permissions or network access. Notes stay in private app storage. No export or backup. Clearing app data or uninstalling permanently deletes your notes.");
         s.show();
+    }
+    private void showLastExit() {
+        Sheet sheet=new Sheet("Last app exit");
+        sheet.explain(ExitInfo.summary(this));
+        sheet.explain("Android records process exits. A screen closing by itself may leave no record. Compare the time with the moment the app closed.");
+        sheet.show();
     }
     private void chooseAccent() {
         Sheet sheet=new Sheet("Accent color");
@@ -291,7 +293,7 @@ public final class NotesActivity extends PaperActivity {
                 closeSheet();
                 if(index==selectedAccent) return;
                 prefs.edit().putInt("accent",index).apply();
-                recreate();
+                refreshAppearance();
             });
             sheet.body.addView(option,size(MATCH,WRAP));
         }
@@ -307,7 +309,7 @@ public final class NotesActivity extends PaperActivity {
             pad(option,13,13); option.setMinHeight(dp(50)); option.setBackground(touch(0,16));
             action(option,()->{
                 closeSheet(); prefs.edit().putInt(key,index).apply();
-                if(key.equals("theme") && selected!=index) recreate();
+                if(key.equals("theme") && selected!=index) refreshAppearance();
                 else { if(key.equals("order")) refresh(true); settings(); }
             });
             s.body.addView(option,size(MATCH,WRAP));

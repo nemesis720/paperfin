@@ -14,7 +14,7 @@ trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/classes" "$TMP/generated" "$TMP/dex"
 sed 's|<manifest xmlns:android=|<manifest package="app.paperfin.offline" xmlns:android=|' "$M/AndroidManifest.xml" > "$TMP/AndroidManifest.xml"
 "$SDK/aapt2" compile --dir "$M/res" -o "$TMP/compiled.zip"
-"$SDK/aapt2" link -o "$TMP/raw.apk" -I "$A" -A "$M/assets" --manifest "$TMP/AndroidManifest.xml" --java "$TMP/generated" --min-sdk-version 26 --target-sdk-version 35 --version-code 6 --version-name 1.2.1 "$TMP/compiled.zip"
+"$SDK/aapt2" link -o "$TMP/raw.apk" -I "$A" -A "$M/assets" --manifest "$TMP/AndroidManifest.xml" --java "$TMP/generated" --min-sdk-version 26 --target-sdk-version 35 --version-code 7 --version-name 1.2.2 "$TMP/compiled.zip"
 sources=()
 while IFS= read -r -d '' f; do sources+=("$f"); done < <(find "$M/java" "$TMP/generated" -name '*.java' -print0)
 java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -Xlint:-options -encoding UTF-8 -bootclasspath "$A" -classpath "$SDK/core-lambda-stubs.jar" -d "$TMP/classes" "${sources[@]}"
@@ -30,6 +30,6 @@ if [ ! -f "$KEY" ]; then
     echo "Create a private key for your own builds. Retain the password and key for updates."
     (umask 077; keytool -genkeypair -keystore "$KEY" -alias paperfin -keyalg RSA -keysize 3072 -sigalg SHA256withRSA -validity 13000 -storetype PKCS12 -dname "CN=Paperfin, OU=Android")
 fi
-"$SDK/apksigner" sign --ks "$KEY" --ks-key-alias paperfin --out "$B/PaperFin-Notes-1.2.1.apk" "$TMP/aligned.apk"
-"$SDK/apksigner" verify --verbose "$B/PaperFin-Notes-1.2.1.apk"
-echo "Built $B/PaperFin-Notes-1.2.1.apk"
+"$SDK/apksigner" sign --ks "$KEY" --ks-key-alias paperfin --out "$B/PaperFin-Notes-1.2.2.apk" "$TMP/aligned.apk"
+"$SDK/apksigner" verify --verbose "$B/PaperFin-Notes-1.2.2.apk"
+echo "Built $B/PaperFin-Notes-1.2.2.apk"

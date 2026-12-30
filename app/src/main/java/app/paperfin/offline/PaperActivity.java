@@ -63,16 +63,45 @@ abstract class PaperActivity extends Activity {
     Dialog currentDialog;
     @Override protected void onCreate(Bundle b) {
         prefs=getSharedPreferences("paperfin",MODE_PRIVATE);
+        readAppearance();
+        super.onCreate(b);
+        db=Notebook.get(this);
+        regular=getResources().getFont(R.font.dm_regular);
+        bold=getResources().getFont(R.font.dm_bold);
+        Window window=getWindow();
+        protect(window);
+        if(Build.VERSION.SDK_INT>=33) setRecentsScreenshotEnabled(false);
+        root=new FrameLayout(this);
+        page=column();
+        page.setFocusableInTouchMode(true);
+        page.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
+        root.addView(page,new FrameLayout.LayoutParams(MATCH,MATCH,Gravity.CENTER_HORIZONTAL));
+        if(Build.VERSION.SDK_INT>=30) {
+            window.setDecorFitsSystemWindows(false);
+            root.setOnApplyWindowInsetsListener((v,ins)->{
+                Insets safe=ins.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
+                v.setPadding(safe.left,safe.top,safe.right,safe.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
+        applyWindowColors();
+        root.addOnLayoutChangeListener((v,l,t,r,bottom,ol,ot,orr,ob)->{
+            int w=Math.min(dp(760),r-l-v.getPaddingLeft()-v.getPaddingRight());
+            if(w>0 && page.getLayoutParams().width!=w) {
+                ViewGroup.LayoutParams p=page.getLayoutParams();
+                p.width=w; page.setLayoutParams(p);
+            }
+        });
+        setContentView(root);
+        page.requestFocus();
+    }
+    void readAppearance() {
         int theme=prefs.getInt("theme",0);
         light=theme==1 || theme==2 && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_NO;
         setTheme(light?R.style.DayTheme:R.style.AppTheme);
         selectedAccent=prefs.getInt("accent",0);
         if(selectedAccent<0 || selectedAccent>=ACCENTS.length) selectedAccent=0;
         getTheme().applyStyle(ACCENTS[selectedAccent].style(light),true);
-        super.onCreate(b);
-        db=Notebook.get(this);
-        regular=getResources().getFont(R.font.dm_regular);
-        bold=getResources().getFont(R.font.dm_bold);
         bg=tone(0xFF111416,0xFFFAF9F6);
         surface=tone(0xFF1E2326,0xFFFFFFFF);
         chip=tone(0xFF252A2D,0xFFEDECE7);
@@ -87,39 +116,27 @@ abstract class PaperActivity extends Activity {
         mark=activeColor.data;
         danger=tone(0xFFFF9996,0xFFB72E2A);
         ripple=tone(0x29FFFFFF,0x1F000000);
+    }
+    void applyWindowColors() {
         Window window=getWindow();
-        protect(window);
-        if(Build.VERSION.SDK_INT>=33) setRecentsScreenshotEnabled(false);
+        root.setBackgroundColor(bg);
         window.setStatusBarColor(bg); window.setNavigationBarColor(bg);
         if(Build.VERSION.SDK_INT>=29) window.setNavigationBarContrastEnforced(false);
-        root=new FrameLayout(this);
-        root.setBackgroundColor(bg);
-        page=column();
-        page.setFocusableInTouchMode(true);
-        page.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
-        root.addView(page,new FrameLayout.LayoutParams(MATCH,MATCH,Gravity.CENTER_HORIZONTAL));
         if(Build.VERSION.SDK_INT>=30) {
-            window.setDecorFitsSystemWindows(false);
-            root.setOnApplyWindowInsetsListener((v,ins)->{
-                Insets safe=ins.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
-                v.setPadding(safe.left,safe.top,safe.right,safe.bottom);
-                return WindowInsets.CONSUMED;
-            });
             WindowInsetsController ctl=window.getDecorView().getWindowInsetsController();
             int flags=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
             if(ctl!=null) ctl.setSystemBarsAppearance(light?flags:0,flags);
         } else {
             window.getDecorView().setSystemUiVisibility(light ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
         }
-        root.addOnLayoutChangeListener((v,l,t,r,bottom,ol,ot,orr,ob)->{
-            int w=Math.min(dp(760),r-l-v.getPaddingLeft()-v.getPaddingRight());
-            if(w>0 && page.getLayoutParams().width!=w) {
-                ViewGroup.LayoutParams p=page.getLayoutParams();
-                p.width=w; page.setLayoutParams(p);
-            }
-        });
-        setContentView(root);
-        page.requestFocus();
+    }
+    @Override protected void onStart() {
+        super.onStart();
+        LauncherIcons.screenStarted();
+    }
+    @Override protected void onStop() {
+        super.onStop();
+        LauncherIcons.screenStopped(this);
     }
     int tone(int dark,int day){ return light?day:dark; }
     int cardColor(int i){ return (light?LIGHT_CARDS:DARK_CARDS)[i]; }
@@ -186,7 +203,7 @@ abstract class PaperActivity extends Activity {
     void focus(EditText v) {
         v.requestFocus();
         v.postDelayed(()->{
-            if(!isFinishing() && v.hasFocus()) getSystemService(InputMethodManager.class).showSoftInput(v,InputMethodManager.SHOW_IMPLICIT);
+            if(!isFinishing() && !isDestroyed() && v.isAttachedToWindow() && v.hasWindowFocus() && v.hasFocus()) getSystemService(InputMethodManager.class).showSoftInput(v,InputMethodManager.SHOW_IMPLICIT);
         },100);
     }
     void hideKeyboard() {
@@ -252,8 +269,14 @@ abstract class PaperActivity extends Activity {
         }
         void item(int icon,String text,Runnable run) { item(icon,text,null,ink,run); }
         void show() {
-            currentDialog=dialog;
-            dialog.show();
+            if(isFinishing() || isDestroyed() || isChangingConfigurations()) return;
+            dialog.setOnDismissListener(d -> { if(currentDialog==dialog) currentDialog=null; });
+            try {
+                dialog.show();
+                currentDialog=dialog;
+            } catch (WindowManager.BadTokenException detached) {
+                return;
+            }
             int w=Math.min(dp(490),Math.max(dp(200),root.getWidth()-dp(24)));
             dialog.getWindow().setLayout(w,WRAP);
         }

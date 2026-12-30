@@ -7,15 +7,23 @@ android {
         applicationId 'app.paperfin.offline'
         minSdk 26
         targetSdk 35
-        versionCode 6
-        versionName "1.2.1"
+        versionCode 7
+        versionName "1.2.2"
         testInstrumentationRunner "app.paperfin.offline.Integration"
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
     buildTypes {
         debug { applicationIdSuffix ".debug" }
     }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.15.1'
 }

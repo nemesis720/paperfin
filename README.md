@@ -1,16 +1,24 @@
-# PaperFin : Notes 1.2.1
+# PaperFin : Notes 1.2.2
 
 A local Android notebook with no requested permissions. Android 8.0 or newer.
 
-[Install the signed test APK](releases/PaperFin-Notes-1.2.1.apk) · [SHA-256 checksum](SHA256SUMS)
+[Install the signed test APK](releases/PaperFin-Notes-1.2.2.apk) · [SHA-256 checksum](SHA256SUMS)
 
-**Before writing anything important** — Install this test build over v1.1, v1.1.2 or v1.2 without uninstalling. Version 1.0 remains a separate installation with its own database. This edition has no import, export, sync or recovery service. Clearing its data or uninstalling it deletes the notes. The test signing key is excluded from the repository. Build with your own persistent key before using this edition for long-term storage or distributing updates.
+**Before writing anything important** — Install this test build over v1.1, v1.1.2, v1.2 or v1.2.1 without uninstalling. Version 1.0 remains a separate installation with its own database. This edition has no import, export, sync or recovery service. Clearing its data or uninstalling it deletes the notes. The test signing key is excluded from the repository. Build with your own persistent key before using this edition for long-term storage or distributing updates.
+
+## What changed in 1.2.2
+
+- Changing an accent or theme refreshes the Notes screen in place. The app waits until you leave the notes list to switch the launcher icon. It cancels the switch if you immediately return. If you leave while editing a note, the icon change waits until you next leave the list.
+- The empty notebook now draws its fish at the display's pixel resolution. The header and launcher still use the selected accent.
+- On Android 11 and later, **Settings → Last app exit** shows the reason and time of the most recent PaperFin process exit recorded by Android. Check that the time matches what you saw. Closing a screen may leave no process exit record. PaperFin requests this information only when you open the panel. It stores no diagnostic history and sends nothing.
+
+The intermittent close reported on a phone could not be reproduced in simulation. This test build addresses interruptions during appearance changes. Please test it on your device with sample notes first.
 
 ## Accent colors
 
 Open **Settings → Accent color** and tap a swatch. Choose Orange (default), Coral, Rose, Lavender, Blue, Teal, Mint or Silver. The setting is saved locally. Tabs, action buttons, pinned indicators and checklist controls use the new accent. Individual note colors stay as you set them. The fish in the Notes header, empty notebook and Android launcher follows the accent. Silver restores the pearly white fish. The launcher label remains **PaperFin : Notes**. Some launchers refresh slowly or require adding the home screen shortcut again. Android system settings may show the default orange icon.
 
-For manual testing, choose Teal, reopen the app, switch between light and dark themes and check a pinned note and a checklist. Switch back to Orange to restore the original accent. On-device testing for v1.2.1 is pending.
+To check an icon change, choose Teal, return to the notes list, then go to the home screen. Give the launcher a moment to refresh. Switch back to Orange to restore the original accent.
 
 ## App previews
 
@@ -18,7 +26,13 @@ For manual testing, choose Teal, reopen the app, switch between light and dark t
 | --- | --- | --- |
 | ![Welcome](screenshots/welcome.png) | ![Notes](screenshots/notes.png) | ![Editor](screenshots/editor.png) |
 
-Illustrative previews rendered with sample notes and the Teal accent. PaperFin requests secure windows to prevent ordinary screenshots and screen recording.
+The welcome view was rendered from the app during an Android 15 simulation. The notes and editor previews are illustrations with sample notes. PaperFin requests secure windows to prevent ordinary screenshots and screen recording.
+
+| Empty notebook in 1.2.1 | Empty notebook in 1.2.2 |
+| --- | --- |
+| ![Original fish](screenshots/fish-v1.2.1.png) | ![Sharper fish](screenshots/fish-v1.2.2.png) |
+
+Both fish were rendered from the app's Android drawing code at the same density using the Coral accent.
 
 ## Using the notebook
 
@@ -42,11 +56,11 @@ With Android build tools on PATH, check the supplied APK from the project root.
 
 ```sh
 sha256sum -c SHA256SUMS
-apksigner verify --verbose releases/PaperFin-Notes-1.2.1.apk
-aapt2 dump permissions releases/PaperFin-Notes-1.2.1.apk
+apksigner verify --verbose releases/PaperFin-Notes-1.2.2.apk
+aapt2 dump permissions releases/PaperFin-Notes-1.2.2.apk
 ```
 
-The permissions output should contain only the package name. The packaged test build passed signature verification (v2 and v3), the manifest check and 20,009 local note model assertions. The automated checks did not include on-device testing. Before relying on this build, test launch, editing, rotation, reopening, selection controls, screenshot blocking and bin recovery on a spare profile with sample data.
+The permissions output should contain only the package name. The packaged test build passed signature verification (v2 and v3), the manifest check and 20,009 local note model assertions. Five Robolectric tests also ran against the Android 15 framework, covering appearance updates, launcher switching, navigation, draft recovery, and rapid checklist edits. Run them with `./gradlew :app:testDebugUnitTest` or `gradlew.bat :app:testDebugUnitTest`. The test dependencies are excluded from the release APK. The developer also tested v1.2.2 manually for stability. Before relying on this build, test launch, editing, rotation, reopening, selection controls, screenshot blocking and bin recovery on a spare profile with sample data.
 
 ## Acknowledgement
 
