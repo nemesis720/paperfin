@@ -1,4 +1,4 @@
-package app.paperfin.notes;
+package app.paperfin.offline;
 
 import android.graphics.*;
 import android.graphics.drawable.Drawable;

@@ -1,4 +1,4 @@
-package app.paperfin.notes;
+package app.paperfin.offline;
 
 import java.util.Locale;
 import java.util.UUID;

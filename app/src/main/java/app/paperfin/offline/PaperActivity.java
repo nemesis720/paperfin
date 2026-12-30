@@ -1,4 +1,4 @@
-package app.paperfin.notes;
+package app.paperfin.offline;
 
 import android.app.Activity;
 import android.app.Dialog;
@@ -55,6 +55,8 @@ abstract class PaperActivity extends Activity {
         danger=tone(0xFFFF9996,0xFFB72E2A);
         ripple=tone(0x29FFFFFF,0x1F000000);
         Window window=getWindow();
+        protect(window);
+        if(Build.VERSION.SDK_INT>=33) setRecentsScreenshotEnabled(false);
         window.setStatusBarColor(bg); window.setNavigationBarColor(bg);
         if(Build.VERSION.SDK_INT>=29) window.setNavigationBarContrastEnforced(false);
         root=new FrameLayout(this);
@@ -184,6 +186,7 @@ abstract class PaperActivity extends Activity {
             top.addView(button(R.drawable.ic_x,"Close",sub,PaperActivity.this::closeSheet),size(dp(48),dp(48)));
             body.addView(top,size(MATCH,WRAP)); gap(body,4);
             scroll.addView(body);
+            protect(dialog.getWindow());
             dialog.setContentView(scroll);
             dialog.setCanceledOnTouchOutside(true);
             Window w=dialog.getWindow();
@@ -222,6 +225,17 @@ abstract class PaperActivity extends Activity {
             dialog.getWindow().setLayout(w,WRAP);
         }
     }
+    private void protect(Window window) {
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        View decor=window.getDecorView();
+        decor.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+        if(Build.VERSION.SDK_INT>=30)
+            decor.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS);
+    }
+    @Override public void onProvideAssistData(Bundle data) { data.clear(); }
+    @Override public void onProvideAssistContent(android.app.assist.AssistContent content) {
+        content.setIntent(new Intent());
+    }
     void confirm(String title,String text,String button,boolean bad,Runnable accept) {
         Sheet s=new Sheet(title);
         s.explain(text); gap(s.body,12);
@@ -229,16 +243,6 @@ abstract class PaperActivity extends Activity {
         buttons.addView(pill("Cancel",0,chip,sub,this::closeSheet)); gap(buttons,10);
         buttons.addView(pill(button,0,bad?danger:accent,bad?(light?Color.WHITE:0xFF421915):onAccent,()->{ closeSheet();accept.run(); }));
         s.body.addView(buttons,size(MATCH,WRAP)); s.show();
-    }
-    void copy(Note n) {
-        ClipData clip=ClipData.newPlainText("Paperfin",n.asText());
-        if(Build.VERSION.SDK_INT>=33){
-            android.os.PersistableBundle e=new android.os.PersistableBundle();
-            e.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE,true);
-            clip.getDescription().setExtras(e);
-        }
-        getSystemService(ClipboardManager.class).setPrimaryClip(clip);
-        if(Build.VERSION.SDK_INT<33) toast("Copied to clipboard");
     }
     @Override protected void onDestroy(){ closeSheet(); super.onDestroy(); }
 }

@@ -1,4 +1,4 @@
-package app.paperfin.notes;
+package app.paperfin.offline;
 
 import android.graphics.*;
 import android.os.Bundle;
@@ -6,11 +6,11 @@ import android.text.*;
 import android.text.style.*;
 import android.view.*;
 import android.view.accessibility.AccessibilityNodeInfo;
-import android.widget.EditText;
 
-/** A single editable field preserves selection, multiline paste and IME composition.
+
+/** A single editable field preserves selection and IME composition.
  * Boxes occupy a gutter, so the text itself never gains unwanted bullet characters. */
-final class WritingArea extends EditText {
+final class WritingArea extends PrivateInput {
     private final EditorActivity host;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private int target=-1;

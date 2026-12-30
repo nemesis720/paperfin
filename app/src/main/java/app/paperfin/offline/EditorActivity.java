@@ -1,4 +1,4 @@
-package app.paperfin.notes;
+package app.paperfin.offline;
 
 import android.graphics.*;
 import android.graphics.drawable.GradientDrawable;
@@ -79,7 +79,7 @@ public final class EditorActivity extends PaperActivity {
         v.setTextSize(heading?28:new int[]{16,18,21}[prefs.getInt("size",1)]);
         v.setGravity(Gravity.TOP|Gravity.START);
         v.setPadding(0,0,0,0);
-        v.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES|InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        v.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES|InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         v.setImeOptions(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING|EditorInfo.IME_FLAG_NO_EXTRACT_UI|
                 (heading?EditorInfo.IME_ACTION_NEXT:EditorInfo.IME_ACTION_NONE));
         v.setHorizontallyScrolling(false); v.setVerticalScrollBarEnabled(false);
@@ -87,7 +87,7 @@ public final class EditorActivity extends PaperActivity {
         v.setFilters(new InputFilter[]{(s,start,end,d,a,b)->{
             int max=heading?Note.TITLE_LIMIT:Note.BODY_LIMIT;
             if(d.length()-(b-a)+(end-start)>max) {
-                toast(heading?"Title too long. Paste it into the note instead.":"This note can hold up to 250,000 characters.");
+                toast(heading?"Title too long. Continue in the note instead.":"This note can hold up to 250,000 characters.");
                 return d.subSequence(a,b);
             }
             if(heading && end-start==1 && s.charAt(start)=='\n') { if(body!=null) focus(body); return ""; }
@@ -102,7 +102,7 @@ public final class EditorActivity extends PaperActivity {
         scroller.setFillViewport(true); scroller.setClipToPadding(false);
         scroller.setVerticalScrollBarEnabled(false);
         paper=column(); paper.setPadding(dp(22),dp(7),dp(22),dp(12));
-        title=new EditText(this);configure(title,true);title.setHint("Title");
+        title=new PrivateInput(this);configure(title,true);title.setHint("Title");
         title.setContentDescription("Note title");
         title.setLetterSpacing(-.035f);
         title.setOnEditorActionListener((v,id,event)->{
@@ -248,7 +248,7 @@ public final class EditorActivity extends PaperActivity {
     }
     private void options(){
         Sheet s=new Sheet("Note options");
-        if(!note.blank()) s.item(R.drawable.ic_copy,"Copy text",()->copy(note));
+
         if(readonly) {
             s.item(R.drawable.ic_restore,"Restore",this::restore);
             s.item(R.drawable.ic_trash,"Delete forever",null,danger,()->confirm("Delete forever?",
@@ -296,7 +296,7 @@ public final class EditorActivity extends PaperActivity {
             status.setText("Saved");return true;
         } catch(RuntimeException failure) {
             status.setText("Save failed");
-            toast("Couldn’t save. Check free space or copy your text.");
+            toast("Couldn’t save. Check free space and try again.");
             return false;
         }
     }

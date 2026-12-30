@@ -1,15 +1,15 @@
 plugins { id 'com.android.application' }
 
 android {
-    namespace 'app.paperfin.notes'
+    namespace 'app.paperfin.offline'
     compileSdk 35
     defaultConfig {
-        applicationId 'app.paperfin.notes'
+        applicationId 'app.paperfin.offline'
         minSdk 26
         targetSdk 35
-        versionCode 1
-        versionName "1.0"
-        testInstrumentationRunner "app.paperfin.notes.Integration"
+        versionCode 2
+        versionName "1.1"
+        testInstrumentationRunner "app.paperfin.offline.Integration"
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8

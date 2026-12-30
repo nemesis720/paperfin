@@ -1,21 +1,17 @@
-package app.paperfin.notes;
+package app.paperfin.offline;
 
 import android.app.Activity;
-import android.app.Dialog;
 import android.content.*;
 import android.graphics.*;
-import android.net.Uri;
 import android.os.*;
 import android.text.*;
 import android.view.*;
 import android.view.inputmethod.EditorInfo;
 import android.widget.*;
-import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.*;
 
 public final class MainActivity extends PaperActivity {
-    private static final int BACKUP=50, RESTORE=51;
     private static final String[] TABS={"All notes","Pinned","Lists","Bin"};
     private static final int[] ICONS={0,R.drawable.ic_pin,R.drawable.ic_list,R.drawable.ic_trash};
     private static final String[] THEMES={"Dark","Light","System"};
@@ -37,20 +33,16 @@ public final class MainActivity extends PaperActivity {
     private NoteAdapter adapter;
     private FrameLayout content;
     private ImageButton newList;
-    private Transfer transfer;
-    private Dialog busy;
     private int restoreY,restoreRow;
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         section=state==null?0:state.getInt("tab",0);
         searching=state!=null && state.getBoolean("search");
-        transfer=(Transfer)getLastNonConfigurationInstance();
         if(state!=null) {restoreRow=state.getInt("row"); restoreY=state.getInt("y");}
-        header(state==null?"":state.getString("query",""));
+        header("");
         buildFilters();
         buildContent();
         applySection();
-        if(transfer!=null) attachTransfer();
     }
     private void header(String oldQuery) {
         heading=row();
@@ -67,7 +59,7 @@ public final class MainActivity extends PaperActivity {
         page.addView(heading,size(MATCH,WRAP));
         searchBar=row(); searchBar.setPadding(dp(6),dp(9),dp(8),dp(8));
         searchBar.addView(button(R.drawable.ic_back,"Close search",ink,()->search(false)),size(dp(48),dp(48)));
-        query=new EditText(this); query.setTypeface(regular); query.setSingleLine(true);
+        query=new PrivateInput(this); query.setTypeface(regular); query.setSingleLine(true);
         query.setHint("Search notes"); query.setTextSize(19); query.setHintTextColor(mute); query.setTextColor(ink);
         query.setBackground(null); pad(query,7,4); query.setText(oldQuery); query.setSelection(query.length());
         query.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -216,7 +208,6 @@ public final class MainActivity extends PaperActivity {
         Sheet s=new Sheet(n.deleted>0?"In the bin":"Note options");
         if(n.deleted==0) {
             s.item(n.pinned?R.drawable.ic_pinned:R.drawable.ic_pin,n.pinned?"Unpin":"Pin to top",()->togglePin(n));
-            s.item(R.drawable.ic_copy,"Copy text",()->{Note item=db.load(n.id); if(item!=null) copy(item);});
             s.item(R.drawable.ic_trash,"Move to bin",null,danger,()->changeBin(n,true));
         } else {
             s.item(R.drawable.ic_restore,"Restore",()->changeBin(n,false));
@@ -235,7 +226,6 @@ public final class MainActivity extends PaperActivity {
     @Override protected void onSaveInstanceState(Bundle b){
         super.onSaveInstanceState(b);
         b.putInt("tab",section); b.putBoolean("search",searching);
-        b.putString("query",query.getText().toString());
         b.putInt("row",list.getFirstVisiblePosition());
         if(list.getChildCount()!=0) b.putInt("y",list.getChildAt(0).getTop()-list.getPaddingTop());
     }
@@ -250,12 +240,7 @@ public final class MainActivity extends PaperActivity {
         s.item(R.drawable.ic_font,"Editor text",SIZES[prefs.getInt("size",1)],ink,()->choices("Editor text","size",SIZES,1));
         s.item(R.drawable.ic_sort,"Sort notes",SORTS[prefs.getInt("order",0)],ink,()->choices("Sort notes","order",SORTS,0));
         s.separator();
-        s.item(R.drawable.ic_export,"Export backup",()->confirm("Export backup?",
-            "This saves all notes, including the bin, in a readable JSON file. Choose a private folder on your device.","Export",false,()->pick(BACKUP)));
-        s.item(R.drawable.ic_import,"Import backup",()->confirm("Import backup?",
-            "Choose a Paperfin JSON file. Existing notes will stay intact. Any different versions will be kept as separate notes.","Choose file",false,()->pick(RESTORE)));
-        s.separator();
-        s.explain("Paperfin 1.0 works entirely offline. Export a backup before uninstalling or clearing app data.");
+        s.explain("Paperfin Offline 1.1 · No permissions or network access. Notes stay in private app storage. No export or backup. Clearing app data or uninstalling permanently deletes your notes.");
         s.show();
     }
     private void choices(String title,String key,String[] options,int fallback) {
@@ -275,62 +260,7 @@ public final class MainActivity extends PaperActivity {
         }
         s.show();
     }
-    private void pick(int request) {
-        boolean save=request==BACKUP;
-        Intent i=new Intent(save?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT);
-        i.addCategory(Intent.CATEGORY_OPENABLE);
-        i.putExtra(Intent.EXTRA_LOCAL_ONLY,true);
-        i.setType(save?"application/json":"*/*");
-        if(save) i.putExtra(Intent.EXTRA_TITLE,"Paperfin-"+new SimpleDateFormat("yyyy-MM-dd-HHmm",Locale.ROOT).format(new Date())+".json");
-        try { startActivityForResult(i,request); }
-        catch(ActivityNotFoundException ex) { toast("No Android document picker available."); }
-    }
-    @Override protected void onActivityResult(int request,int result,Intent data) {
-        super.onActivityResult(request,result,data);
-        if(result!=RESULT_OK || data==null || (request!=BACKUP && request!=RESTORE))return;
-        Uri uri=data.getData();
-        if(uri==null || !ContentResolver.SCHEME_CONTENT.equals(uri.getScheme())) {
-            toast("Choose a local document.");return;
-        }
-        transfer=new Transfer(request,uri,db,getContentResolver());
-        attachTransfer(); worker.execute(transfer);
-    }
-    private static final class Transfer implements Runnable {
-        final int request; final Uri uri; final Notebook db; final ContentResolver resolver;
-        final Handler handler=new Handler(Looper.getMainLooper());
-        MainActivity owner; String result;
-        Transfer(int r,Uri u,Notebook d,ContentResolver c){request=r;uri=u;db=d;resolver=c;}
-        @Override public void run() {
-            boolean save=request==BACKUP;
-            String text;
-            try {
-                int total=save?Backup.exportTo(db,resolver,uri):Backup.readFrom(db,resolver,uri);
-                text=(!save && total==0)?"No new notes to import":(save?"Exported ":"Imported ")+total+(total==1?" note":" notes");
-            } catch(Exception ex) {
-                text=save?"Backup failed. Check free space and try again.":"Import failed. Check the backup file. Your notes are unchanged.";
-            }
-            final String answer=text;
-            handler.post(()->{result=answer;if(owner!=null) owner.finishTransfer();});
-        }
-    }
-    private void attachTransfer() {
-        transfer.owner=this;
-        if(transfer.result!=null){finishTransfer();return;}
-        busy=new Dialog(this,android.R.style.Theme_Material_Dialog_NoActionBar);
-        LinearLayout panel=row(); pad(panel,24,18); panel.setBackground(shape(surface,18));
-        panel.addView(new ProgressBar(this),size(dp(28),dp(28))); gap(panel,14);
-        panel.addView(label(transfer.request==BACKUP?"Exporting notes…":"Importing notes…",16,ink,true));
-        busy.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-        busy.setCancelable(false); busy.setContentView(panel); busy.show();
-    }
-    private void finishTransfer() {
-        if(busy!=null) busy.dismiss();
-        toast(transfer.result); transfer.owner=null; transfer=null; refresh(false);
-    }
-    @Override public Object onRetainNonConfigurationInstance(){return transfer;}
     @Override protected void onDestroy(){
-        if(transfer!=null) transfer.owner=null;
-        if(busy!=null) busy.dismiss();
         revision++; handler.removeCallbacksAndMessages(null);
         super.onDestroy();
     }

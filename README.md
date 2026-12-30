@@ -1,78 +1,47 @@
-# Paperfin 1.0
+# Paperfin Offline 1.1
 
-Paperfin is a small, ad-free Android notebook for Android 8.0 and newer. It uses the platform's native text editor, SQLite and the Android document picker. There are no runtime dependencies, network permissions, analytics, accounts, embedded browsers or remote fonts.
+A local Android notebook with no requested permissions. Android 8.0 or newer.
 
-## Using Paperfin
+[Install the signed test APK](releases/Paperfin-Offline-1.1.apk) · [SHA-256 checksum](SHA256SUMS)
 
-- Tap **New note** to write. You can leave the title empty. Paperfin then uses your first line as the heading.
-- Use the list button to start a checklist. Press Enter for the next item and tap a box to toggle it. The toolbar switches between text and checklist mode without inserting characters into your note.
-- The editor saves changes after a brief typing pause and when you leave. The check mark saves and closes the note. Wait for **Saved** before forcibly stopping the app.
-- The toolbar has undo, redo, a checklist switch and six color options. Use the pin button to put a note at the top.
-- Search checks titles and bodies in the selected tab. Select **All notes** to search every active note.
-- Long-press a card for options, or open it and tap the three dots. Deleted notes remain in **Bin** until you restore or permanently delete them.
-- **Settings** contains dark, light and system themes, editor text size, sort order, and backup controls.
+**Before writing anything important** — This is a separate installation with its own database. Keep the original Paperfin app if it contains notes you need. This edition has no import, export, sync or recovery service. Clearing its data or uninstalling it deletes the notes. The test signing key is excluded from the repository. Build with your own persistent key before using this edition for long-term storage or distributing updates.
 
-## Where your data goes
+## App previews
 
-The database lives in Paperfin's private app storage. Android cloud backup and automatic transfer are disabled in the app configuration. Uninstalling or clearing app storage deletes the database. Paperfin has no online recovery service and no separate app password or custom database encryption. Your keyboard and clipboard are controlled by Android and your selected input method.
+| Welcome | Notes | Editor |
+| --- | --- | --- |
+| ![Welcome](screenshots/welcome.png) | ![Notes](screenshots/notes.png) | ![Editor](screenshots/editor.png) |
 
-Use **Settings → Export backup** before resetting the phone, uninstalling, or changing builds. The Android document picker lets you choose a local folder. Keep a copy on a separate device if needed. The JSON file is readable text and includes notes in the bin. Keep it private. A backup contains the notes, check marks, pin states, colors, timestamps and deletion states. It excludes preferences and undo history.
+Illustrative previews rendered from the original design with sample notes. The Offline edition requests secure windows to prevent ordinary screenshots and screen recording.
 
-Use **Settings → Import backup** to merge a saved file. Unchanged notes with the same ID are skipped. Conflicting versions are kept as separate notes. A malformed file cancels the import. Manual backups represent the state at export time. A note permanently deleted later may reappear if you import an older backup.
+## Using the notebook
 
-The text limits per note are 1,024 UTF-16 code units in the title and 250,000 in the body. Over-limit edits are rejected with a message.
+Tap **New note** or the checklist icon. Pin notes, search by title or body, and choose a color. Notes save while you write. Wait for **Saved** before closing. Deleted notes remain in the bin until restored or permanently deleted. Settings includes theme, text size and sorting.
 
-## Build from source
+## Isolation and limits
 
-Open this directory in Android Studio with JDK 17 or 21 and Android SDK platform 35. Android Gradle Plugin 8.7.3 and the Gradle 8.9 wrapper are configured. Android Studio may need a connection to download build tools the first time. The app works offline after installation.
+- The installed package is `app.paperfin.offline`. Its manifest requests no permissions. There is no network client, WebView, external link handler, analytics library or remote font.
+- SQLite and preferences use app-private storage. Android backups and device transfer are excluded in the manifest and extraction rules. No file picker, shared storage, share button or clipboard command is included. The editor limits selection actions and rejects drag and drop.
+- Only the launcher activity is exported. It opens the private editor using an explicit internal intent. There are no services, receivers or content providers.
+- The app requests secure windows, disables autofill and content capture for its view hierarchy where supported, and asks keyboards to avoid personalized learning. The system keyboard, accessibility services and OS remain outside this app’s control. A keyboard can see what you type. Use a trusted offline keyboard for sensitive notes.
+- There is no separate database encryption or app password. Anyone who can open the app can read the notes.
 
-Build a debug APK for a separate installation with the following command. On Windows use the supplied gradlew.bat.
+## Build and verify
 
-```sh
-./gradlew :app:assembleDebug
-```
+Open the source in Android Studio with Android SDK 35 and JDK 17 or 21. The Gradle wrapper may download build tooling on the development computer. Run `gradlew.bat :app:assembleDebug` on Windows or `./gradlew :app:assembleDebug` on Linux/macOS for a separate debug install.
 
-The output is app/build/outputs/apk/debug/app-debug.apk. Its application ID ends in .debug so it has its own database.
+For a personal signed build on Linux or macOS, install Android build tools 35.0.0, set ANDROID_HOME and run `./build-with-sdk.sh`. Keep the generated key under ~/.paperfin-offline and its password privately for updates. The included test APK uses a different signing key. Android requires the matching key to update an installed app.
 
-### SDK-only build
-
-On Linux or macOS with JDK 17 or 21, the Android SDK, build-tools 35.0.0, SDK platform 35 and zip already installed, the following command builds locally without Gradle downloads.
+With Android build tools on PATH, check the supplied APK from the project root.
 
 ```sh
-export ANDROID_HOME="$HOME/Android/Sdk"
-./build-with-sdk.sh
+sha256sum -c SHA256SUMS
+apksigner verify --verbose releases/Paperfin-Offline-1.1.apk
+aapt2 dump permissions releases/Paperfin-Offline-1.1.apk
 ```
 
-The script creates a private signing key outside the project on the first run. Keep that key and its password for subsequent builds. The output is build/sdk/Paperfin.apk. The supplied source archive excludes the signing key for the prebuilt APK. Android requires the same signing identity for in-place updates. Export your notes before switching between builds with different signing keys.
-
-## Checks
-
-Run the plain Java model checks from the project root.
-
-```sh
-mkdir -p build/model
-javac -encoding UTF-8 -d build/model app/src/main/java/app/paperfin/notes/Note.java tests/NoteTests.java
-java -cp build/model app.paperfin.notes.NoteTests
-```
-
-Run the instrumentation checks on a disposable Android emulator using a separate debug installation.
-
-```sh
-./gradlew :app:installDebug :app:installDebugAndroidTest
-adb shell am instrument -w app.paperfin.notes.debug.test/app.paperfin.notes.Integration
-```
-
-The tests exercise SQLite, Unicode, search, pinned and deleted notes, round-trip backup, malformed-file rollback, editor actions, autosave, reopening and immediate back navigation. The database checks use a rolled-back transaction and the editor creates a temporary note.
-
-For the packaged build, use Android SDK build tools to verify the signature and inspect permissions.
-
-```sh
-apksigner verify --verbose Paperfin-1.0.apk
-aapt dump permissions Paperfin-1.0.apk
-```
-
-Expected results are verified APK signatures and zero requested permissions.
+The permissions output should contain only the package name. The packaged test build passed signature verification (v2 and v3), the manifest check and 20,009 local note model assertions. No on-device tests were run. Before relying on this build, test launch, editing, rotation, reopening, selection controls, screenshot blocking and bin recovery on a spare profile with sample data.
 
 ## Credits
 
-DM Sans is bundled under the SIL Open Font License. The license is in app/src/main/assets/DM-Sans-LICENSE.txt. All shapes and icons are local Android vector or Canvas drawings.
+DM Sans is bundled under the SIL Open Font License in app/src/main/assets/DM-Sans-LICENSE.txt.

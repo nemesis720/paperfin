@@ -1,11 +1,11 @@
-package app.paperfin.notes;
+package app.paperfin.offline;
 
 import android.text.*;
 import android.text.style.*;
 import android.view.*;
 import android.widget.*;
 import java.util.ArrayList;
-import static app.paperfin.notes.PaperActivity.*;
+import static app.paperfin.offline.PaperActivity.*;
 
 final class NoteAdapter extends BaseAdapter {
     final MainActivity host;

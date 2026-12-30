@@ -8,3 +8,5 @@ local.properties
 *.apk
 *.idsig
 *.iml
+
+!/releases/Paperfin-Offline-1.1.apk

@@ -1,4 +1,4 @@
-package app.paperfin.notes;
+package app.paperfin.offline;
 
 import android.app.*;
 import android.content.*;
@@ -24,6 +24,9 @@ public final class Integration extends Instrumentation {
         Bundle b=new Bundle();int code=Activity.RESULT_OK;
         try{
             db=Notebook.get(getTargetContext());
+            android.content.pm.PackageInfo info=getTargetContext().getPackageManager().getPackageInfo(
+                getTargetContext().getPackageName(),android.content.pm.PackageManager.GET_PERMISSIONS);
+            expect(info.requestedPermissions==null || info.requestedPermissions.length==0,"zero requested permissions");
             exerciseDatabase(); exerciseEditor();
             log("PASSED");
         } catch(Throwable e){log(Log.getStackTraceString(e));code=Activity.RESULT_CANCELED;}
@@ -46,25 +49,9 @@ public final class Integration extends Instrumentation {
             db.bin(n.id,false);
             expect(db.load(n.id).deleted==0,"restore from bin");
             db.erase(n.id);expect(db.load(n.id)!=null,"permanent delete protects active notes");
-            ByteArrayOutputStream out=new ByteArrayOutputStream();
-            Backup.write(db,out);
-            byte[] payload=out.toByteArray();
             db.bin(n.id,true);db.erase(n.id);
             expect(db.load(n.id)==null,"erase from bin");
-            int count=Backup.restore(db,new ByteArrayInputStream(payload));
-            expect(count==1 && n.sameContent(db.load(n.id)),"backup stream restores all fields");
-            expect(Backup.restore(db,new ByteArrayInputStream(payload))==0,"same backup twice skips identical rows");
-            Note newer=new Note(n);newer.title="Changed";newer.edited++;
-            db.put(newer);
-            expect(Backup.restore(db,new ByteArrayInputStream(payload))==1 && db.load(n.id).sameContent(newer),"conflicts preserve local edits");
-            expect(Backup.restore(db,new ByteArrayInputStream(payload))==0,"conflict re-import is idempotent");
         } finally{sql.endTransaction();}
-        String malformed="broken-"+UUID.randomUUID().toString();
-        Note n=new Note();n.body=malformed;
-        String data="{\"notes\":[{\"title\":\"x\",\"id\":\""+n.id+"\",\"body\":\""+n.body+"\",\"pinned\":false,\"list\":false,\"checks\":\"\",\"created\":1,\"edited\":1,\"color\":0,\"deleted\":0},{}],\"paperfin\":1}";
-        boolean rejected=false;
-        try{Backup.restore(db,new ByteArrayInputStream(data.getBytes(StandardCharsets.UTF_8)));}catch(Exception ex){rejected=true;}
-        expect(rejected && db.load(n.id)==null,"invalid import rolls back even after a valid first row");
     }
     private View named(View root,String desc) {
         if(desc.contentEquals(root.getContentDescription()==null?"":root.getContentDescription()))return root;

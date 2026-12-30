@@ -1,4 +1,4 @@
-package app.paperfin.notes;
+package app.paperfin.offline;
 
 import android.content.ContentValues;
 import android.content.Context;
@@ -78,19 +78,5 @@ final class Notebook extends SQLiteOpenHelper {
             while(c.moveToNext()) result.add(read(c));
         }
         return result;
-    }
-    // An edited version on the phone always survives a restore. An identical re-import is skipped.
-    boolean merge(Note n) {
-        Note old=load(n.id);
-        if(old!=null) {
-            if(old.sameContent(n)) return false;
-            try(Cursor c=getReadableDatabase().rawQuery("SELECT "+FIELDS+" FROM notes WHERE created=? AND edited=?",
-                    new String[]{Long.toString(n.created), Long.toString(n.edited)})) {
-                while(c.moveToNext()) if(read(c).sameContent(n)) return false;
-            }
-            n.id=UUID.randomUUID().toString();
-        }
-        put(n);
-        return true;
     }
 }
