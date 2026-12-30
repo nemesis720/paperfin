@@ -40,7 +40,11 @@ apksigner verify --verbose releases/PaperFin-Notes-1.1.2.apk
 aapt2 dump permissions releases/PaperFin-Notes-1.1.2.apk
 ```
 
-The permissions output should contain only the package name. The packaged test build passed signature verification (v2 and v3), the manifest check and 20,009 local note model assertions. No on-device tests were run. Before relying on this build, test launch, editing, rotation, reopening, selection controls, screenshot blocking and bin recovery on a spare profile with sample data.
+The permissions output should contain only the package name. The packaged test build passed signature verification (v2 and v3), the manifest check and 20,009 local note model assertions. The automated checks did not include on-device testing. Before relying on this build, test launch, editing, rotation, reopening, selection controls, screenshot blocking and bin recovery on a spare profile with sample data.
+
+## Acknowledgement
+
+I used ChatGPT 6.3 Astra Max and Codex for coding and debugging this application. I performed the manual testing, and ChatGPT ran additional automated checks.
 
 ## Credits
 
