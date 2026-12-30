@@ -9,8 +9,9 @@ final class Pond extends View {
     private final Drawable fish;
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final boolean day;
+    private final int starColor;
     Pond(PaperActivity context) {
-        super(context); day=context.light;
+        super(context); day=context.light; starColor=context.mark;
         fish=context.getDrawable(R.drawable.fish);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
@@ -39,9 +40,9 @@ final class Pond extends View {
         c.drawCircle(193,54,4.6f,p); c.drawCircle(205,36,7.5f,p); c.drawCircle(190,19,2.5f,p);
         p.setColor(day?0xFF97B5B3:0xFF668A90);
         c.drawCircle(50,89,3.2f,p);
-        star(c,41,53,7,day?0xFFD78B42:0xFFF4C48E);
+        star(c,41,53,7,starColor);
         star(c,72,23,4,day?0xFF5E938F:0xFF95C2BD);
-        star(c,211,98,6,day?0xFFD78B42:0xFFF4C48E);
+        star(c,211,98,6,starColor);
         p.setStyle(Paint.Style.FILL);
         p.setColor(day?0x230D1A1C:0x6605090A);
         c.drawOval(93,131,164,138,p);

@@ -238,11 +238,37 @@ public final class MainActivity extends PaperActivity {
     private void settings() {
         Sheet s=new Sheet("Settings");
         s.item(R.drawable.ic_sun,"Theme",THEMES[prefs.getInt("theme",0)],ink,()->choices("Theme","theme",THEMES,0));
+        s.item(R.drawable.ic_color,"Accent color",ACCENTS[selectedAccent].name,mark,this::chooseAccent);
         s.item(R.drawable.ic_font,"Editor text",SIZES[prefs.getInt("size",1)],ink,()->choices("Editor text","size",SIZES,1));
         s.item(R.drawable.ic_sort,"Sort notes",SORTS[prefs.getInt("order",0)],ink,()->choices("Sort notes","order",SORTS,0));
         s.separator();
-        s.explain("PaperFin : Notes 1.1.2 · No permissions or network access. Notes stay in private app storage. No export or backup. Clearing app data or uninstalling permanently deletes your notes.");
+        s.explain("PaperFin : Notes 1.2 · No permissions or network access. Notes stay in private app storage. No export or backup. Clearing app data or uninstalling permanently deletes your notes.");
         s.show();
+    }
+    private void chooseAccent() {
+        Sheet sheet=new Sheet("Accent color");
+        for(int i=0;i<ACCENTS.length;i++) {
+            final int index=i;
+            boolean selected=index==selectedAccent;
+            TextView option=label(ACCENTS[i].name,16,selected?mark:ink,selected);
+            android.graphics.drawable.GradientDrawable dot=shape(swatch(i),12);
+            dot.setStroke(dp(1),0x24000000);
+            dot.setBounds(0,0,dp(22),dp(22));
+            option.setCompoundDrawablePadding(dp(14));
+            option.setCompoundDrawables(dot,null,selected?glyph(R.drawable.ic_check,mark,22):null,null);
+            option.setSelected(selected);
+            pad(option,13,12);
+            option.setMinHeight(dp(50));
+            option.setBackground(touch(selected?(mark & 0x00FFFFFF)|0x17000000:0,16));
+            action(option,()->{
+                closeSheet();
+                if(index==selectedAccent) return;
+                prefs.edit().putInt("accent",index).apply();
+                recreate();
+            });
+            sheet.body.addView(option,size(MATCH,WRAP));
+        }
+        sheet.show();
     }
     private void choices(String title,String key,String[] options,int fallback) {
         Sheet s=new Sheet(title);

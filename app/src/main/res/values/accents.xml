@@ -1,0 +1,99 @@
+<resources>
+    <attr name="buttonFill" format="color"/>
+    <style name="OrangeDark">
+        <item name="buttonFill">#FFBB72</item>
+        <item name="android:colorAccent">#FFBB72</item>
+        <item name="android:colorControlActivated">#FFBB72</item>
+        <item name="android:textColorHighlight">#55FFBB72</item>
+    </style>
+    <style name="OrangeLight">
+        <item name="buttonFill">#FFAF58</item>
+        <item name="android:colorAccent">#913D06</item>
+        <item name="android:colorControlActivated">#913D06</item>
+        <item name="android:textColorHighlight">#55913D06</item>
+    </style>
+    <style name="CoralDark">
+        <item name="buttonFill">#FF998A</item>
+        <item name="android:colorAccent">#FF998A</item>
+        <item name="android:colorControlActivated">#FF998A</item>
+        <item name="android:textColorHighlight">#55FF998A</item>
+    </style>
+    <style name="CoralLight">
+        <item name="buttonFill">#FF897C</item>
+        <item name="android:colorAccent">#9A3024</item>
+        <item name="android:colorControlActivated">#9A3024</item>
+        <item name="android:textColorHighlight">#559A3024</item>
+    </style>
+    <style name="RoseDark">
+        <item name="buttonFill">#FFA6C7</item>
+        <item name="android:colorAccent">#FFA6C7</item>
+        <item name="android:colorControlActivated">#FFA6C7</item>
+        <item name="android:textColorHighlight">#55FFA6C7</item>
+    </style>
+    <style name="RoseLight">
+        <item name="buttonFill">#FF94B8</item>
+        <item name="android:colorAccent">#962553</item>
+        <item name="android:colorControlActivated">#962553</item>
+        <item name="android:textColorHighlight">#55962553</item>
+    </style>
+    <style name="LavenderDark">
+        <item name="buttonFill">#CBB4FF</item>
+        <item name="android:colorAccent">#CBB4FF</item>
+        <item name="android:colorControlActivated">#CBB4FF</item>
+        <item name="android:textColorHighlight">#55CBB4FF</item>
+    </style>
+    <style name="LavenderLight">
+        <item name="buttonFill">#BDA0FA</item>
+        <item name="android:colorAccent">#613495</item>
+        <item name="android:colorControlActivated">#613495</item>
+        <item name="android:textColorHighlight">#55613495</item>
+    </style>
+    <style name="BlueDark">
+        <item name="buttonFill">#92C7FF</item>
+        <item name="android:colorAccent">#92C7FF</item>
+        <item name="android:colorControlActivated">#92C7FF</item>
+        <item name="android:textColorHighlight">#5592C7FF</item>
+    </style>
+    <style name="BlueLight">
+        <item name="buttonFill">#80B8FF</item>
+        <item name="android:colorAccent">#164E99</item>
+        <item name="android:colorControlActivated">#164E99</item>
+        <item name="android:textColorHighlight">#55164E99</item>
+    </style>
+    <style name="TealDark">
+        <item name="buttonFill">#6BE1D3</item>
+        <item name="android:colorAccent">#6BE1D3</item>
+        <item name="android:colorControlActivated">#6BE1D3</item>
+        <item name="android:textColorHighlight">#556BE1D3</item>
+    </style>
+    <style name="TealLight">
+        <item name="buttonFill">#51D4C3</item>
+        <item name="android:colorAccent">#00645E</item>
+        <item name="android:colorControlActivated">#00645E</item>
+        <item name="android:textColorHighlight">#5500645E</item>
+    </style>
+    <style name="MintDark">
+        <item name="buttonFill">#98E4AC</item>
+        <item name="android:colorAccent">#98E4AC</item>
+        <item name="android:colorControlActivated">#98E4AC</item>
+        <item name="android:textColorHighlight">#5598E4AC</item>
+    </style>
+    <style name="MintLight">
+        <item name="buttonFill">#78D79B</item>
+        <item name="android:colorAccent">#216337</item>
+        <item name="android:colorControlActivated">#216337</item>
+        <item name="android:textColorHighlight">#55216337</item>
+    </style>
+    <style name="SilverDark">
+        <item name="buttonFill">#E0E5EF</item>
+        <item name="android:colorAccent">#E0E5EF</item>
+        <item name="android:colorControlActivated">#E0E5EF</item>
+        <item name="android:textColorHighlight">#55E0E5EF</item>
+    </style>
+    <style name="SilverLight">
+        <item name="buttonFill">#CDD5E1</item>
+        <item name="android:colorAccent">#434F62</item>
+        <item name="android:colorControlActivated">#434F62</item>
+        <item name="android:textColorHighlight">#55434F62</item>
+    </style>
+</resources>

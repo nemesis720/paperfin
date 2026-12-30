@@ -151,7 +151,7 @@ public final class EditorActivity extends PaperActivity {
         pin.setImageDrawable(glyph(note.pinned?R.drawable.ic_pinned:R.drawable.ic_pin,note.pinned?mark:ink,23));
         pin.setContentDescription(note.pinned?"Unpin note":"Pin note"); pin.setTooltipText(pin.getContentDescription());
         mode.setImageDrawable(glyph(R.drawable.ic_list,note.list?mark:sub,23));
-        mode.setBackground(touch(note.list?tone(0x26FFB464,0x24BF610C):0,18));
+        mode.setBackground(touch(note.list?((mark & 0x00FFFFFF)|0x26000000):0,18));
         mode.setContentDescription(note.list?"Switch to text":"Make checklist");mode.setTooltipText(mode.getContentDescription());
         palette.setImageDrawable(glyph(R.drawable.ic_color,note.color==0?sub:light?ink:DOTS[note.color],22));
         countWords(); updateHistory();

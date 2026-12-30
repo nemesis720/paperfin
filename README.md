@@ -1,10 +1,16 @@
-# PaperFin : Notes 1.1.2
+# PaperFin : Notes 1.2
 
 A local Android notebook with no requested permissions. Android 8.0 or newer.
 
-[Install the signed test APK](releases/PaperFin-Notes-1.1.2.apk) · [SHA-256 checksum](SHA256SUMS)
+[Install the signed test APK](releases/PaperFin-Notes-1.2.apk) · [SHA-256 checksum](SHA256SUMS)
 
-**Before writing anything important** — Install this update over v1.1 without uninstalling. Version 1.0 remains a separate installation with its own database. This edition has no import, export, sync or recovery service. Clearing its data or uninstalling it deletes the notes. The test signing key is excluded from the repository. Build with your own persistent key before using this edition for long-term storage or distributing updates.
+**Before writing anything important** — Install this test build over v1.1 or v1.1.2 without uninstalling. Version 1.0 remains a separate installation with its own database. This edition has no import, export, sync or recovery service. Clearing its data or uninstalling it deletes the notes. The test signing key is excluded from the repository. Build with your own persistent key before using this edition for long-term storage or distributing updates.
+
+## Accent colors
+
+Open **Settings → Accent color** and tap a swatch. Choose Orange (default), Coral, Rose, Lavender, Blue, Teal, Mint or Silver. The setting is saved locally. Tabs, action buttons, pinned indicators and checklist controls use the new accent. Individual note colors stay as you set them. The faceted white fish on black stays the same for every accent.
+
+For manual testing, choose Teal, reopen the app, switch between light and dark themes and check a pinned note and a checklist. Switch back to Orange to restore the original accent. On-device testing for v1.2 is pending.
 
 ## App previews
 
@@ -12,11 +18,11 @@ A local Android notebook with no requested permissions. Android 8.0 or newer.
 | --- | --- | --- |
 | ![Welcome](screenshots/welcome.png) | ![Notes](screenshots/notes.png) | ![Editor](screenshots/editor.png) |
 
-Illustrative previews rendered from the original design with sample notes. The Offline edition requests secure windows to prevent ordinary screenshots and screen recording.
+Illustrative previews rendered with sample notes and the Teal accent. PaperFin requests secure windows to prevent ordinary screenshots and screen recording.
 
 ## Using the notebook
 
-Tap **New note** or the checklist icon. Pin notes, search by title or body, and choose a color. Notes save while you write. Wait for **Saved** before closing. Deleted notes remain in the bin until restored or permanently deleted. Settings includes theme, text size and sorting.
+Tap **New note** or the checklist icon. Pin notes, search by title or body, and choose a color. Notes save while you write. Wait for **Saved** before closing. Deleted notes remain in the bin until restored or permanently deleted. Settings includes theme, accent color, text size and sorting.
 
 ## Isolation and limits
 
@@ -36,8 +42,8 @@ With Android build tools on PATH, check the supplied APK from the project root.
 
 ```sh
 sha256sum -c SHA256SUMS
-apksigner verify --verbose releases/PaperFin-Notes-1.1.2.apk
-aapt2 dump permissions releases/PaperFin-Notes-1.1.2.apk
+apksigner verify --verbose releases/PaperFin-Notes-1.2.apk
+aapt2 dump permissions releases/PaperFin-Notes-1.2.apk
 ```
 
 The permissions output should contain only the package name. The packaged test build passed signature verification (v2 and v3), the manifest check and 20,009 local note model assertions. The automated checks did not include on-device testing. Before relying on this build, test launch, editing, rotation, reopening, selection controls, screenshot blocking and bin recovery on a spare profile with sample data.

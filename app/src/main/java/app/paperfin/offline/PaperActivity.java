@@ -25,6 +25,33 @@ abstract class PaperActivity extends Activity {
     static final int[] DOTS={0xFFA5ADB3,0xFFFFB362,0xFF84D7AA,0xFF85BFFE,0xFFBEA2FF,0xFFFF91A8};
     static final int[] DARK_CARDS={0xFF1E2326,0xFF382C22,0xFF1F322D,0xFF202F40,0xFF2F2940,0xFF3A262F};
     static final int[] LIGHT_CARDS={0xFFFFFFFF,0xFFFFEACF,0xFFDEF2E6,0xFFE0EFFF,0xFFECE5FD,0xFFFCE2E8};
+    static final class Accent {
+        final String name;
+        final int darkStyle, lightStyle;
+        Accent(String name, int darkStyle, int lightStyle) {
+            this.name=name;
+            this.darkStyle=darkStyle;
+            this.lightStyle=lightStyle;
+        }
+        int style(boolean light) { return light ? lightStyle : darkStyle; }
+    }
+    static final Accent[] ACCENTS={
+        new Accent("Orange", R.style.OrangeDark, R.style.OrangeLight),
+        new Accent("Coral", R.style.CoralDark, R.style.CoralLight),
+        new Accent("Rose", R.style.RoseDark, R.style.RoseLight),
+        new Accent("Lavender", R.style.LavenderDark, R.style.LavenderLight),
+        new Accent("Blue", R.style.BlueDark, R.style.BlueLight),
+        new Accent("Teal", R.style.TealDark, R.style.TealLight),
+        new Accent("Mint", R.style.MintDark, R.style.MintLight),
+        new Accent("Silver", R.style.SilverDark, R.style.SilverLight)
+    };
+    int selectedAccent;
+    int swatch(int index) {
+        android.content.res.TypedArray values = obtainStyledAttributes(
+            ACCENTS[index].style(light), new int[]{R.attr.buttonFill});
+        try { return values.getColor(0, Color.GRAY); }
+        finally { values.recycle(); }
+    }
     int bg,surface,chip,ink,sub,mute,line,accent,onAccent,mark,danger,ripple;
     boolean light;
     LinearLayout page;
@@ -38,6 +65,9 @@ abstract class PaperActivity extends Activity {
         int theme=prefs.getInt("theme",0);
         light=theme==1 || theme==2 && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_NO;
         setTheme(light?R.style.DayTheme:R.style.AppTheme);
+        selectedAccent=prefs.getInt("accent",0);
+        if(selectedAccent<0 || selectedAccent>=ACCENTS.length) selectedAccent=0;
+        getTheme().applyStyle(ACCENTS[selectedAccent].style(light),true);
         super.onCreate(b);
         db=Notebook.get(this);
         regular=getResources().getFont(R.font.dm_regular);
@@ -49,9 +79,11 @@ abstract class PaperActivity extends Activity {
         sub=tone(0xFFCCD0D1,0xFF454B4D);
         mute=tone(0xFF9DA6AB,0xFF60696C);
         line=tone(0xFF303639,0xFFE1E1DA);
-        accent=tone(0xFFFFBB72,0xFFFFAF58);
-        onAccent=0xFF301E0F;
-        mark=tone(0xFFFFBB72,0xFFA14A0D);
+        accent=swatch(selectedAccent);
+        onAccent=0xFF15181D;
+        TypedValue activeColor=new TypedValue();
+        getTheme().resolveAttribute(android.R.attr.colorAccent,activeColor,true);
+        mark=activeColor.data;
         danger=tone(0xFFFF9996,0xFFB72E2A);
         ripple=tone(0x29FFFFFF,0x1F000000);
         Window window=getWindow();
