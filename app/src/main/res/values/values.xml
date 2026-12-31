@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">PaperFin : Notes</string>
+    <string name="app_name">PaperFin</string>
     <string name="notes_title">Notes</string>
     <color name="paper">#111416</color>
     <color name="amber">#FFBC76</color>
