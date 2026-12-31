@@ -1,10 +1,18 @@
-# PaperFin 1.2.3
+# PaperFin 1.2.5
 
 PaperFin saves notes and checklists on your device, works offline, and requests zero Android permissions. Requires Android 8.0 or later.
 
-[Download the signed APK](https://github.com/nemesis720/paperfin/releases/download/1.2.3/PaperFin-1.2.3.apk) · [GitHub release](https://github.com/nemesis720/paperfin/releases/tag/1.2.3) · [SHA-256 checksum](SHA256SUMS)
+[Download the signed 1.2.3 APK](https://github.com/nemesis720/paperfin/releases/download/1.2.3/PaperFin-1.2.3.apk) · [GitHub release](https://github.com/nemesis720/paperfin/releases/tag/1.2.3) · [SHA-256 checksum](SHA256SUMS)
 
-**PaperFin 1.2.3 installs separately.** It uses a new Android package (`app.paperfin.android`) and signing certificate. The installer and launcher now show **PaperFin**, with refreshed fish icons in all eight colors.
+## 1.2.5 · Clipboard editing (source available, signed update pending)
+
+Select a saved link or any other text and tap **Copy**. Use **Cut** to move a selection or **Paste** to insert plain text. The same actions work through keyboard commands, including PaperMoth’s editing controls. **Select all**, **Undo** and **Redo** remain available where applicable. Read-only notes allow copying but block cutting and pasting.
+
+The earlier 1.2.4 patch enabled paste only. Version 1.2.5 includes that fix, so you can go straight from 1.2.3 to 1.2.5 once the signed update is available.
+
+## 1.2.3 · Separate installation
+
+**PaperFin 1.2.3 installs separately from 1.2.2.** It uses a new Android package (`app.paperfin.android`) and signing certificate. The installer and launcher now show **PaperFin**, with refreshed fish icons in all eight colors.
 
 Your new notebook starts empty. Your older notes stay in the [previous app](https://github.com/nemesis720/paperfin/releases/tag/1.2.2). **Keep that app installed and do not clear its data.** Copy any notes you want to keep into the new app manually. There is no automatic migration or recovery service.
 
@@ -18,7 +26,7 @@ The developer tested v1.2.2 manually for stability. If you experience an unexpec
 
 ## Accent colors
 
-Open **Settings → Accent color** and tap a swatch. Choose Orange (default), Coral, Rose, Lavender, Blue, Teal, Mint or Silver. The setting is saved locally. Tabs, action buttons, pinned indicators and checklist controls use the new accent. Individual note colors stay as you set them. The fish in the Notes header, empty notebook and Android launcher follows the accent. Silver restores the pearly white fish. The launcher label remains **PaperFin : Notes**. Some launchers refresh slowly or require adding the home screen shortcut again. Android system settings may show the default orange icon.
+Open **Settings → Accent color** and tap a swatch. Choose Orange (default), Coral, Rose, Lavender, Blue, Teal, Mint or Silver. The setting is saved locally. Tabs, action buttons, pinned indicators and checklist controls use the new accent. Individual note colors stay as you set them. The fish in the Notes header, empty notebook and Android launcher follows the accent. Silver restores the pearly white fish. The launcher label is **PaperFin**. Some launchers refresh slowly or require adding the home screen shortcut again. Android system settings may show the default orange icon.
 
 To check an icon change, choose Teal, return to the notes list, then go to the home screen. Give the launcher a moment to refresh. Switch back to Orange to restore the original accent.
 
@@ -52,7 +60,8 @@ Tap **New note** or the checklist icon. Pin notes, search by title or body, and 
 ## Isolation and limits
 
 - The installed package is `app.paperfin.offline`. Its manifest requests no permissions. There is no network client, WebView, external link handler, analytics library or remote font.
-- SQLite and preferences use app-private storage. Android backups and device transfer are excluded in the manifest and extraction rules. No file picker, shared storage, share button or clipboard command is included. The editor limits selection actions and rejects drag and drop.
+- SQLite and preferences use app-private storage. Android backups and device transfer are excluded in the manifest and extraction rules. There is no file picker, shared storage or share button. The editor rejects drag and drop.
+- Copy and Cut put selected text on the Android clipboard, where other apps or your keyboard may be able to read it. PaperFin keeps no separate clipboard history. Paste inserts plain text.
 - Only the launcher aliases are exported. The enabled alias opens the private Notes screen. It opens the private editor using an explicit internal intent. There are no services, receivers or content providers.
 - The app requests secure windows, disables autofill and content capture for its view hierarchy where supported, and asks keyboards to avoid personalized learning. The system keyboard, accessibility services and OS remain outside this app’s control. A keyboard can see what you type. Use a trusted offline keyboard for sensitive notes.
 - There is no separate database encryption or app password. Anyone who can open the app can read the notes.

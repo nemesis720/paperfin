@@ -152,4 +152,91 @@ public class PaperFinTest {
             e.db.bin(id,true);e.db.erase(id);
         }
     }
+    @Test public void pasteFromKeyboardAndSelectionMenu() {
+        try(ActivityController<EditorActivity> editor=Robolectric.buildActivity(EditorActivity.class).setup()) {
+            EditorActivity e=editor.get();
+            EditText body=(EditText)find(e.page,"Note text");
+            EditText title=(EditText)find(e.page,"Note title");
+            ClipboardManager clipboard=e.getSystemService(ClipboardManager.class);
+            clipboard.setPrimaryClip(ClipData.newPlainText("test","milk"));
+            title.requestFocus();
+            assertTrue(title.onTextContextMenuItem(android.R.id.paste));
+            assertEquals("milk",title.getText().toString());
+            body.requestFocus();
+            body.setText("buy tea");
+            body.setSelection(4,7);
+            android.view.inputmethod.InputConnection ic=body.onCreateInputConnection(new android.view.inputmethod.EditorInfo());
+            assertTrue(ic.performContextMenuAction(android.R.id.paste));
+            idle(100);
+            assertEquals("buy milk",body.getText().toString());
+            PopupMenu popup=new PopupMenu(e,body);
+            Menu menu=popup.getMenu();
+            menu.add(0,android.R.id.paste,0,"Paste");
+            menu.add(0,android.R.id.copy,1,"Copy");
+            assertTrue(body.getCustomInsertionActionModeCallback().onCreateActionMode(null,menu));
+            assertNotNull(menu.findItem(android.R.id.paste));
+            body.selectAll();
+            menu.clear();
+            menu.add(0,android.R.id.copy,0,"Copy");
+            menu.add(0,android.R.id.cut,1,"Cut");
+            menu.add(0,android.R.id.shareText,2,"Share");
+            assertTrue(body.getCustomSelectionActionModeCallback().onCreateActionMode(null,menu));
+            assertNotNull(menu.findItem(android.R.id.copy));
+            assertNotNull(menu.findItem(android.R.id.cut));
+            assertNull(menu.findItem(android.R.id.shareText));
+            tap(e,"Make checklist");
+            clipboard.setPrimaryClip(ClipData.newPlainText("test","rice\ntea"));
+            body.selectAll();
+            assertTrue(body.onTextContextMenuItem(android.R.id.pasteAsPlainText));
+            assertEquals("rice\ntea",body.getText().toString());
+            body.setKeyListener(null);
+            assertFalse(body.onTextContextMenuItem(android.R.id.paste));
+        }
+    }
+
+    @Test public void reopenLinkCopyCutAndPaste() {
+        String url="https://example.org/a?q=one%20two&n=2#end";
+        String id;
+        try(ActivityController<EditorActivity> first=Robolectric.buildActivity(EditorActivity.class).setup()) {
+            EditorActivity e=first.get();
+            id=e.note.id;
+            EditText body=(EditText)find(e.page,"Note text");
+            body.requestFocus();
+            e.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("URL",url));
+            assertTrue(body.onTextContextMenuItem(android.R.id.paste));
+            assertEquals(url,body.getText().toString());
+            idle(700);
+            e.onBackPressed();
+        }
+        Intent intent=new Intent(RuntimeEnvironment.getApplication(),EditorActivity.class).putExtra("id",id);
+        try(ActivityController<EditorActivity> reopened=Robolectric.buildActivity(EditorActivity.class,intent).setup()) {
+            EditorActivity e=reopened.get();
+            EditText body=(EditText)find(e.page,"Note text");
+            ClipboardManager clipboard=e.getSystemService(ClipboardManager.class);
+            clipboard.setPrimaryClip(ClipData.newPlainText("unrelated","other"));
+            body.requestFocus();
+            assertEquals(url,body.getText().toString());
+            assertTrue(body.onTextContextMenuItem(android.R.id.selectAll));
+            android.view.inputmethod.InputConnection ic=body.onCreateInputConnection(new android.view.inputmethod.EditorInfo());
+            assertNotNull(ic);
+            assertTrue(ic.performContextMenuAction(android.R.id.copy));
+            idle(100);
+            assertEquals(url,clipboard.getPrimaryClip().getItemAt(0).getText().toString());
+            assertEquals(url,body.getText().toString());
+            body.setSelection(0,5);
+            assertTrue(ic.performContextMenuAction(android.R.id.cut));
+            idle(100);
+            assertEquals("https",clipboard.getPrimaryClip().getItemAt(0).getText().toString());
+            assertEquals(url.substring(5),body.getText().toString());
+            assertTrue(ic.performContextMenuAction(android.R.id.paste));
+            idle(100);
+            assertEquals(url,body.getText().toString());
+            body.setKeyListener(null);
+            body.selectAll();
+            assertFalse(body.onTextContextMenuItem(android.R.id.cut));
+            assertFalse(body.onTextContextMenuItem(android.R.id.paste));
+            assertTrue(body.onTextContextMenuItem(android.R.id.copy));
+            assertEquals(url,body.getText().toString());
+        }
+    }
 }
