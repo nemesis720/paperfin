@@ -22,11 +22,20 @@ To check an icon change, choose Teal, return to the notes list, then go to the h
 
 ## App previews
 
-| Welcome | Notes | Editor |
-| --- | --- | --- |
-| ![Welcome](screenshots/welcome.png) | ![Notes](screenshots/notes.png) | ![Editor](screenshots/editor.png) |
+<table>
+  <tr>
+    <th>Welcome</th>
+    <th>Notes</th>
+    <th>Editor</th>
+  </tr>
+  <tr>
+    <td><img src="screenshots/welcome-dark.webp" alt="PaperFin welcome screen in dark mode with a teal fish" width="240"></td>
+    <td><img src="screenshots/notes-dark.webp" alt="PaperFin notes list with colored notes and a checklist" width="240"></td>
+    <td><img src="screenshots/editor-dark.webp" alt="PaperFin editor showing a saved sample note" width="240"></td>
+  </tr>
+</table>
 
-The welcome view was rendered from the app during an Android 15 simulation. The notes and editor previews are illustrations with sample notes. PaperFin requests secure windows to prevent ordinary screenshots and screen recording.
+Dark-mode app previews with the Teal accent and sample notes. PaperFin requests secure windows to prevent ordinary screenshots and screen recording.
 
 | Empty notebook in 1.2.1 | Empty notebook in 1.2.2 |
 | --- | --- |
