@@ -29,9 +29,9 @@ To check an icon change, choose Teal, return to the notes list, then go to the h
     <th>Editor</th>
   </tr>
   <tr>
-    <td><img src="screenshots/welcome-dark.webp" alt="PaperFin welcome screen in dark mode with a teal fish" width="240"></td>
-    <td><img src="screenshots/notes-dark.webp" alt="PaperFin notes list with colored notes and a checklist" width="240"></td>
-    <td><img src="screenshots/editor-dark.webp" alt="PaperFin editor showing a saved sample note" width="240"></td>
+    <td><img src="screenshots/welcome-dark.webp" alt="PaperFin welcome screen in dark mode with a teal fish" width="205" height="418"></td>
+    <td><img src="screenshots/notes-dark.webp" alt="PaperFin notes list with colored notes and a checklist" width="205" height="418"></td>
+    <td><img src="screenshots/editor-dark.webp" alt="PaperFin editor showing a saved sample note" width="205" height="418"></td>
   </tr>
 </table>
 
