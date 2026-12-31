@@ -2,13 +2,13 @@
 
 PaperFin saves notes and checklists on your device, works offline, and requests zero Android permissions. Requires Android 8.0 or later.
 
-[Download the signed 1.2.3 APK](https://github.com/nemesis720/paperfin/releases/download/1.2.3/PaperFin-1.2.3.apk) · [GitHub release](https://github.com/nemesis720/paperfin/releases/tag/1.2.3) · [SHA-256 checksum](SHA256SUMS)
+[Download the signed 1.2.5 APK](https://github.com/nemesis720/paperfin/releases/download/1.2.5/PaperFin-1.2.5.apk) · [GitHub release](https://github.com/nemesis720/paperfin/releases/tag/1.2.5) · [SHA-256 checksum](SHA256SUMS)
 
-## 1.2.5 · Clipboard editing (source available, signed update pending)
+## 1.2.5 · Clipboard editing
 
 Select a saved link or any other text and tap **Copy**. Use **Cut** to move a selection or **Paste** to insert plain text. The same actions work through keyboard commands, including PaperMoth’s editing controls. **Select all**, **Undo** and **Redo** remain available where applicable. Read-only notes allow copying but block cutting and pasting.
 
-The earlier 1.2.4 patch enabled paste only. Version 1.2.5 includes that fix, so you can go straight from 1.2.3 to 1.2.5 once the signed update is available.
+The earlier 1.2.4 patch enabled paste only. Version 1.2.5 includes that fix, so you can go straight from 1.2.3 to 1.2.5. Install over 1.2.3 without uninstalling or clearing data.
 
 ## 1.2.3 · Separate installation
 
@@ -76,8 +76,8 @@ With Android build tools on PATH, check the supplied APK from the project root.
 
 ```sh
 sha256sum -c SHA256SUMS
-apksigner verify --verbose releases/PaperFin-1.2.3.apk
-aapt2 dump permissions releases/PaperFin-1.2.3.apk
+apksigner verify --verbose releases/PaperFin-1.2.5.apk
+aapt2 dump permissions releases/PaperFin-1.2.5.apk
 ```
 
 The permissions output should contain only the package name. The published APK passed signature verification (v2 and v3), the manifest check and 20,009 local note model assertions. For 1.2.2, five Robolectric tests also ran against the Android 15 framework, covering appearance updates, launcher switching, navigation, draft recovery, and rapid checklist edits. Run them with `./gradlew :app:testDebugUnitTest` or `gradlew.bat :app:testDebugUnitTest`. The test dependencies are excluded from the release APK.
