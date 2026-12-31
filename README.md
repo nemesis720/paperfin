@@ -1,8 +1,8 @@
-# PaperFin : Notes 1.2.2
+# PaperFin 1.2.2
 
 **Version 1.2.2 is the finalized application.** PaperFin saves notes and checklists on your device, works offline, and requests zero Android permissions. Requires Android 8.0 or later.
 
-[Download the signed APK](https://github.com/nemesis720/paperfin/releases/download/1.2.2/PaperFin-Notes-1.2.2.apk) · [GitHub release](https://github.com/nemesis720/paperfin/releases/tag/1.2.2) · [SHA-256 checksum](SHA256SUMS)
+[Download the signed APK](https://github.com/nemesis720/paperfin/releases/download/1.2.2/PaperFin-1.2.2.apk) · [GitHub release](https://github.com/nemesis720/paperfin/releases/tag/1.2.2) · [SHA-256 checksum](SHA256SUMS)
 
 **Updating from v1.1 through v1.2.1?** Install the APK over your current version. **Do not uninstall or clear app data.** Either action permanently deletes your notes. PaperFin has no backup, export, sync, or recovery service. Version 1.0 uses a separate database.
 
@@ -65,8 +65,8 @@ With Android build tools on PATH, check the supplied APK from the project root.
 
 ```sh
 sha256sum -c SHA256SUMS
-apksigner verify --verbose releases/PaperFin-Notes-1.2.2.apk
-aapt2 dump permissions releases/PaperFin-Notes-1.2.2.apk
+apksigner verify --verbose releases/PaperFin-1.2.2.apk
+aapt2 dump permissions releases/PaperFin-1.2.2.apk
 ```
 
 The permissions output should contain only the package name. The published APK passed signature verification (v2 and v3), the manifest check and 20,009 local note model assertions. Five Robolectric tests also ran against the Android 15 framework, covering appearance updates, launcher switching, navigation, draft recovery, and rapid checklist edits. Run them with `./gradlew :app:testDebugUnitTest` or `gradlew.bat :app:testDebugUnitTest`. The test dependencies are excluded from the release APK.

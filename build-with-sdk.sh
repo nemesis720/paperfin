@@ -30,6 +30,6 @@ if [ ! -f "$KEY" ]; then
     echo "Create a private key for your own builds. Retain the password and key for updates."
     (umask 077; keytool -genkeypair -keystore "$KEY" -alias paperfin -keyalg RSA -keysize 3072 -sigalg SHA256withRSA -validity 13000 -storetype PKCS12 -dname "CN=Paperfin, OU=Android")
 fi
-"$SDK/apksigner" sign --ks "$KEY" --ks-key-alias paperfin --out "$B/PaperFin-Notes-1.2.2.apk" "$TMP/aligned.apk"
-"$SDK/apksigner" verify --verbose "$B/PaperFin-Notes-1.2.2.apk"
-echo "Built $B/PaperFin-Notes-1.2.2.apk"
+"$SDK/apksigner" sign --ks "$KEY" --ks-key-alias paperfin --out "$B/PaperFin-1.2.2.apk" "$TMP/aligned.apk"
+"$SDK/apksigner" verify --verbose "$B/PaperFin-1.2.2.apk"
+echo "Built $B/PaperFin-1.2.2.apk"
