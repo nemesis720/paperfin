@@ -4,7 +4,7 @@ android {
     namespace 'app.paperfin.offline'
     compileSdk 35
     defaultConfig {
-        applicationId 'app.paperfin.offline'
+        applicationId 'app.paperfin.android'
         minSdk 26
         targetSdk 35
         versionCode 8

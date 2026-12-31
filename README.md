@@ -1,10 +1,12 @@
-# PaperFin 1.2.2
+# PaperFin 1.2.3
 
-**Version 1.2.2 is the finalized application.** PaperFin saves notes and checklists on your device, works offline, and requests zero Android permissions. Requires Android 8.0 or later.
+PaperFin saves notes and checklists on your device, works offline, and requests zero Android permissions. Requires Android 8.0 or later.
 
-[Download the signed APK](https://github.com/nemesis720/paperfin/releases/download/1.2.2/PaperFin-1.2.2.apk) · [GitHub release](https://github.com/nemesis720/paperfin/releases/tag/1.2.2) · [SHA-256 checksum](SHA256SUMS)
+[Download the signed APK](https://github.com/nemesis720/paperfin/releases/download/1.2.3/PaperFin-1.2.3.apk) · [GitHub release](https://github.com/nemesis720/paperfin/releases/tag/1.2.3) · [SHA-256 checksum](SHA256SUMS)
 
-**Updating from v1.1 through v1.2.1?** Install the APK over your current version. **Do not uninstall or clear app data.** Either action permanently deletes your notes. PaperFin has no backup, export, sync, or recovery service. Version 1.0 uses a separate database.
+**PaperFin 1.2.3 installs separately.** It uses a new Android package (`app.paperfin.android`) and signing certificate. The installer and launcher now show **PaperFin**, with refreshed fish icons in all eight colors.
+
+Your new notebook starts empty. Your older notes stay in the [previous app](https://github.com/nemesis720/paperfin/releases/tag/1.2.2). **Keep that app installed and do not clear its data.** Copy any notes you want to keep into the new app manually. There is no automatic migration or recovery service.
 
 ## Release notes for 1.2.2
 
@@ -59,17 +61,17 @@ Tap **New note** or the checklist icon. Pin notes, search by title or body, and 
 
 Open the source in Android Studio with Android SDK 35 and JDK 17 or 21. The Gradle wrapper may download build tooling on the development computer. Run `gradlew.bat :app:assembleDebug` on Windows or `./gradlew :app:assembleDebug` on Linux/macOS for a separate debug install.
 
-For a personal signed build on Linux or macOS, install Android build tools 35.0.0, set ANDROID_HOME and run `./build-with-sdk.sh`. Keep the generated key under ~/.paperfin-offline and its password privately for updates. The published APK uses a separate signing key that is excluded from this repository. Android requires the matching key to update an installed app.
+For a personal signed build on Linux or macOS, install Android build tools 35.0.0, set ANDROID_HOME and run `./build-with-sdk.sh`. Keep the generated key under ~/.paperfin-android and its password privately for updates. The published APK uses a separate signing key that is excluded from this repository. Android requires the matching key to update an installed app.
 
 With Android build tools on PATH, check the supplied APK from the project root.
 
 ```sh
 sha256sum -c SHA256SUMS
-apksigner verify --verbose releases/PaperFin-1.2.2.apk
-aapt2 dump permissions releases/PaperFin-1.2.2.apk
+apksigner verify --verbose releases/PaperFin-1.2.3.apk
+aapt2 dump permissions releases/PaperFin-1.2.3.apk
 ```
 
-The permissions output should contain only the package name. The published APK passed signature verification (v2 and v3), the manifest check and 20,009 local note model assertions. Five Robolectric tests also ran against the Android 15 framework, covering appearance updates, launcher switching, navigation, draft recovery, and rapid checklist edits. Run them with `./gradlew :app:testDebugUnitTest` or `gradlew.bat :app:testDebugUnitTest`. The test dependencies are excluded from the release APK.
+The permissions output should contain only the package name. The published APK passed signature verification (v2 and v3), the manifest check and 20,009 local note model assertions. For 1.2.2, five Robolectric tests also ran against the Android 15 framework, covering appearance updates, launcher switching, navigation, draft recovery, and rapid checklist edits. Run them with `./gradlew :app:testDebugUnitTest` or `gradlew.bat :app:testDebugUnitTest`. The test dependencies are excluded from the release APK.
 
 ## Acknowledgement
 
